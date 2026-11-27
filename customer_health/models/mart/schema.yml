@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: mart_customer_health
+    description: "Executive customer health table combining SaaS ARR/churn with support ticket KPIs."
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: account_status
+        tests:
+          - accepted_values:
+              values: ['Active', 'Churned']
