@@ -36,9 +36,10 @@ This repository demonstrates a modern, software-engineered analytics workflow de
 
 ## Quickstart Guide
 
-### 1. Clone the Repository & Set Up Environment
+### 1. Clone both repositories side by side
 ```bash
-git clone https://github.com
+git clone https://github.com/womacwe1/customer-health-dbt.git
+git clone https://github.com/womacwe1/exec-data-chat.git
 cd customer-health-dbt
 
 python -m venv venv
@@ -50,24 +51,24 @@ source venv/bin/activate
 pip install dbt-duckdb pandas
 ```
 
-### 2. Configure Local Profile
-Ensure your `~/.dbt/profiles.yml` points the `customer_health` profile to your local DuckDB database path:
-```yaml
-customer_health:
-  outputs:
-    dev:
-      type: duckdb
-      path: 'business_data.duckdb'
-  target: dev
+### 2. Create the raw tables
+The raw `subscriptions` and `support_tickets` tables come from the assistant repo's seed script:
+```bash
+cd ../exec-data-chat
+pip install duckdb pandas
+python setup_db.py
+cd ../customer-health-dbt
 ```
 
-### 3. Build Models & Run Governance Tests
+### 3. Build models and run governance tests
+`customer_health/profiles.yml` points dbt at `../../exec-data-chat/business_data.duckdb` (the file the assistant reads). To use another location, set `DUCKDB_PATH` first.
 ```bash
 cd customer_health
 dbt debug   # Verify database connection
-dbt run     # Materialize staging views and customer health mart table
+dbt run     # Materialize staging views and the customer health mart table
 dbt test    # Execute automated data quality assertions
 ```
+Close the Streamlit app before running dbt: DuckDB allows only one writer at a time.
 
 ---
 
@@ -82,6 +83,7 @@ dbt test    # Execute automated data quality assertions
 │   │   └── marts/
 │   │       ├── mart_customer_health.sql       # Executive customer health table
 │   │       └── schema.yml                     # Automated dbt quality tests
+│   ├── profiles.yml                           # Local DuckDB connection
 │   └── dbt_project.yml                        # Materialization & project config
 ├── .gitignore
 └── README.md
@@ -90,4 +92,4 @@ dbt test    # Execute automated data quality assertions
 ---
 
 ## Next Steps & Integration
-* **Semantic Layer for AI:** Connect this governed `mart_customer_health` table and `dbt` `manifest.json` directly into the [Executive Data Assistant](https://github.com) Text-to-SQL application so natural-language queries pull exclusively from certified metrics.
+* **Semantic Layer for AI:** Connect this governed `mart_customer_health` table and `dbt` `manifest.json` directly into the [Executive Data Assistant](https://github.com/womacwe1/exec-data-chat) Text-to-SQL application so natural-language queries pull exclusively from certified metrics.

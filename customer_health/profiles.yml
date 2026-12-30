@@ -1,0 +1,9 @@
+# Local DuckDB profile. dbt looks for this file in the project folder first.
+# By default the database is the one the Executive Data Assistant reads, assuming
+# both repos are cloned side by side. Override with: DUCKDB_PATH=/full/path/business_data.duckdb
+customer_health:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../../exec-data-chat/business_data.duckdb') }}"
